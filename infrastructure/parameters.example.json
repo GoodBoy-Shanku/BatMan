@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environment": {
+      "value": "dev"
+    },
+    "factoryName": {
+      "value": "adf-retail-dev-unique"
+    },
+    "keyVaultName": {
+      "value": "kv-retail-dev-unique"
+    },
+    "sourceServerName": {
+      "value": "sql-retail-dev-unique"
+    },
+    "storageName": {
+      "value": "stretaildevunique"
+    },
+    "accessConnectorName": {
+      "value": "ac-retail-dev"
+    },
+    "entraAdminName": {
+      "value": "<approved-entra-admin>"
+    },
+    "entraAdminObjectId": {
+      "value": "<guid>"
+    },
+    "endpointSubnetId": {
+      "value": "<subnet-arm-id>"
+    },
+    "sqlPrivateDnsZoneId": {
+      "value": "<privatelink.database.windows.net-arm-id>"
+    },
+    "vaultPrivateDnsZoneId": {
+      "value": "<privatelink.vaultcore.azure.net-arm-id>"
+    },
+    "dfsPrivateDnsZoneId": {
+      "value": "<privatelink.dfs.core.windows.net-arm-id>"
+    },
+    "blobPrivateDnsZoneId": {
+      "value": "<privatelink.blob.core.windows.net-arm-id>"
+    },
+    "sourceAdminPassword": {
+      "reference": {
+        "keyVault": {
+          "id": "<platform-vault-arm-id>"
+        },
+        "secretName": "<sql-admin-secret>"
+      }
+    }
+  }
+}

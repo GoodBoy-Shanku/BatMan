@@ -1,0 +1,19 @@
+{
+  "ENVIRONMENT": "dev",
+  "SUBSCRIPTION_ID": "<subscription-guid>",
+  "RESOURCE_GROUP": "rg-retail-dev",
+  "FACTORY_NAME": "adf-retail-dev-unique",
+  "SOURCE_SERVER": "sql-retail-dev-unique.database.windows.net",
+  "SOURCE_DATABASE": "retail_db",
+  "KEY_VAULT_URL": "https://kv-retail-dev-unique.vault.azure.net/",
+  "KEY_VAULT_NAME": "kv-retail-dev-unique",
+  "STORAGE_URL": "https://stretaildevunique.dfs.core.windows.net",
+  "LANDING_ROOT": "abfss://landing@stretaildevunique.dfs.core.windows.net/retail",
+  "CATALOG": "retail_dev",
+  "DATABRICKS_HOST": "https://adb-<workspace-id>.<number>.azuredatabricks.net",
+  "DATABRICKS_RESOURCE_ID": "/subscriptions/<guid>/resourceGroups/rg-retail-dev/providers/Microsoft.Databricks/workspaces/dbw-retail-dev",
+  "DATABRICKS_CLUSTER_ID": "<cluster-id>",
+  "DATABRICKS_WAREHOUSE_ID": "not-used",
+  "AUTO_BOOTSTRAP": "false",
+  "ENABLE_TRIGGER": "false"
+}

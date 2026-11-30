@@ -1,0 +1,79 @@
+parameters:
+- name: stageName
+  type: string
+- name: dependsOn
+  type: string
+- name: environment
+  type: string
+- name: variableGroup
+  type: string
+- name: serviceConnection
+  type: string
+- name: agentPool
+  type: string
+stages:
+- stage: ${{ parameters.stageName }}
+  dependsOn: ${{ parameters.dependsOn }}
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+  lockBehavior: sequential
+  variables:
+  - group: ${{ parameters.variableGroup }}
+  jobs:
+  - deployment: Release
+    displayName: Deploy and verify ${{ parameters.stageName }}
+    timeoutInMinutes: 180
+    pool:
+      name: ${{ parameters.agentPool }}
+    environment: retail-${{ parameters.environment }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: none
+          - download: none
+          - download: current
+            artifact: retail-release
+          - bash: |
+              set -euo pipefail
+              cd "$(Pipeline.Workspace)/retail-release"
+              sha256sum -c SHA256SUMS
+              python3 -m venv .venv
+              .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
+            displayName: Verify artifact and prepare Python environment
+          - task: AzureCLI@2
+            displayName: Deploy ADF and Databricks, migrate SQL, run release gates
+            inputs:
+              azureSubscription: ${{ parameters.serviceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              workingDirectory: $(Pipeline.Workspace)/retail-release
+              inlineScript: |
+                set -euo pipefail
+                .venv/bin/python deployment/deploy.py
+            env:
+              ENVIRONMENT: ${{ parameters.environment }}
+              SUBSCRIPTION_ID: $(SUBSCRIPTION_ID)
+              RESOURCE_GROUP: $(RESOURCE_GROUP)
+              FACTORY_NAME: $(FACTORY_NAME)
+              SOURCE_SERVER: $(SOURCE_SERVER)
+              SOURCE_DATABASE: $(SOURCE_DATABASE)
+              STORAGE_URL: $(STORAGE_URL)
+              LANDING_ROOT: $(LANDING_ROOT)
+              CATALOG: $(CATALOG)
+              DATABRICKS_HOST: $(DATABRICKS_HOST)
+              DATABRICKS_RESOURCE_ID: $(DATABRICKS_RESOURCE_ID)
+              DATABRICKS_CLUSTER_ID: $(DATABRICKS_CLUSTER_ID)
+              DATABRICKS_WAREHOUSE_ID: $(DATABRICKS_WAREHOUSE_ID)
+              AUTO_BOOTSTRAP: $(AUTO_BOOTSTRAP)
+              KEY_VAULT_URL: $(KEY_VAULT_URL)
+              ENABLE_TRIGGER: $(ENABLE_TRIGGER)
+              RELEASE_ID: $(Build.BuildId)
+          - ${{ if eq(parameters.environment, 'test') }}:
+            - task: PublishTestResults@2
+              condition: succeededOrFailed()
+              inputs:
+                testResultsFormat: JUnit
+                testResultsFiles: $(Pipeline.Workspace)/retail-release/integration-results.xml
+                failTaskOnFailedTests: true
+                failTaskOnMissingResultsFile: true
+                testRunTitle: Retail TEST integration suite

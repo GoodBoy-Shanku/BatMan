@@ -1,0 +1,8 @@
+{
+  "name": "IR_RETAIL",
+  "properties": {
+    "type": "SelfHosted",
+    "description": "Per-environment private-network runtime; register nodes separately.",
+    "typeProperties": {}
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "DS_BRONZE_PARQUET",
+  "properties": {
+    "type": "Parquet",
+    "linkedServiceName": {
+      "referenceName": "LS_LANDING",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "entity": {
+        "type": "String"
+      },
+      "batch_id": {
+        "type": "String"
+      }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "landing",
+        "folderPath": {
+          "value": "@concat('retail/',dataset().entity,'/batch_id=',dataset().batch_id)",
+          "type": "Expression"
+        }
+      },
+      "compressionCodec": "snappy"
+    },
+    "schema": [],
+    "annotations": []
+  }
+}

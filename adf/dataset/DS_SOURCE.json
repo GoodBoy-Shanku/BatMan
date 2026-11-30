@@ -1,0 +1,13 @@
+{
+  "name": "DS_SOURCE",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "LS_RETAIL_SOURCE",
+      "type": "LinkedServiceReference"
+    },
+    "type": "AzureSqlTable",
+    "schema": [],
+    "typeProperties": {},
+    "annotations": []
+  }
+}

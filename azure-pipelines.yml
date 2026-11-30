@@ -1,0 +1,68 @@
+# Azure Repos PR validation is configured as a main-branch build policy (not YAML pr:).
+trigger:
+  branches:
+    include: [main]
+pr: none
+variables:
+- group: retail-dev-build
+stages:
+- stage: Build
+  displayName: Validate and package once
+  jobs:
+  - job: CI
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+      clean: true
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '20.x'
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.11'
+    - bash: |
+        set -euo pipefail
+        python -m unittest discover -s tests -p test_repository.py -v
+        python -m compileall -q deployment tests databricks
+        # Commit a reviewed lockfile after first approved npm install; then CI uses npm ci.
+        if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+        npm run build -- validate "$PWD/adf" "$DEV_FACTORY_RESOURCE_ID"
+        npm run build -- export "$PWD/adf" "$DEV_FACTORY_RESOURCE_ID" ArmTemplate
+        test -s ArmTemplate/ARMTemplateForFactory.json
+        find deployment tests databricks -type d -name __pycache__ -prune -exec rm -rf {} +
+        mkdir -p "$BUILD_ARTIFACTSTAGINGDIRECTORY/retail"
+        cp -r ArmTemplate deployment sql tests config metadata databricks infrastructure requirements.txt "$BUILD_ARTIFACTSTAGINGDIRECTORY/retail/"
+        printf '%s\n' "$BUILD_SOURCEVERSION" > "$BUILD_ARTIFACTSTAGINGDIRECTORY/retail/commit.txt"
+        cd "$BUILD_ARTIFACTSTAGINGDIRECTORY/retail"
+        find . -type f ! -name SHA256SUMS ! -name "*.pyc" -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      env:
+        DEV_FACTORY_RESOURCE_ID: $(DEV_FACTORY_RESOURCE_ID)
+      displayName: Static tests, Microsoft ADF validation and ARM export
+    - publish: $(Build.ArtifactStagingDirectory)/retail
+      artifact: retail-release
+      displayName: Publish immutable release artifact
+- template: deployment/templates/deploy-stage.yml
+  parameters:
+    stageName: DEV
+    dependsOn: Build
+    environment: dev
+    variableGroup: retail-dev
+    serviceConnection: sc-retail-dev
+    agentPool: Retail-Private-Agents-DEV
+- template: deployment/templates/deploy-stage.yml
+  parameters:
+    stageName: TEST
+    dependsOn: DEV
+    environment: test
+    variableGroup: retail-test
+    serviceConnection: sc-retail-test
+    agentPool: Retail-Private-Agents-TEST
+- template: deployment/templates/deploy-stage.yml
+  parameters:
+    stageName: PROD
+    dependsOn: TEST
+    environment: prod
+    variableGroup: retail-prod
+    serviceConnection: sc-retail-prod
+    agentPool: Retail-Private-Agents-PROD

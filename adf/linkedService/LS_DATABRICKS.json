@@ -1,0 +1,17 @@
+{
+  "name": "LS_DATABRICKS",
+  "properties": {
+    "type": "AzureDatabricks",
+    "typeProperties": {
+      "domain": "https://adb-placeholder.azuredatabricks.net",
+      "authentication": "MSI",
+      "workspaceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/placeholder/providers/Microsoft.Databricks/workspaces/placeholder",
+      "existingClusterId": "placeholder-cluster"
+    },
+    "connectVia": {
+      "referenceName": "IR_RETAIL",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": []
+  }
+}

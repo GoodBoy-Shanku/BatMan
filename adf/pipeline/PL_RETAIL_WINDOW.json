@@ -1,0 +1,892 @@
+{
+  "name": "PL_RETAIL_WINDOW",
+  "properties": {
+    "description": "Five parallel Copy activities, one medallion notebook, then checkpoint commit. Only called by master.",
+    "parameters": {
+      "batch_id": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "from_lsn": {
+        "type": "String"
+      },
+      "to_lsn": {
+        "type": "String"
+      },
+      "expected_lsn": {
+        "type": "String"
+      },
+      "bootstrap_id": {
+        "type": "String"
+      },
+      "catalog": {
+        "type": "String"
+      },
+      "landing_root": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "Copy_departments",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_extract",
+            "storedProcedureParameters": {
+              "entity": {
+                "value": "departments",
+                "type": "String"
+              },
+              "mode": {
+                "value": {
+                  "value": "@pipeline().parameters.mode",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "from_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.from_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "to_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.to_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "batch_id"
+                },
+                "sink": {
+                  "name": "batch_id"
+                }
+              },
+              {
+                "source": {
+                  "name": "entity"
+                },
+                "sink": {
+                  "name": "entity"
+                }
+              },
+              {
+                "source": {
+                  "name": "business_key"
+                },
+                "sink": {
+                  "name": "business_key"
+                }
+              },
+              {
+                "source": {
+                  "name": "operation"
+                },
+                "sink": {
+                  "name": "operation"
+                }
+              },
+              {
+                "source": {
+                  "name": "payload"
+                },
+                "sink": {
+                  "name": "payload"
+                }
+              }
+            ]
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_BRONZE_PARQUET",
+            "type": "DatasetReference",
+            "parameters": {
+              "entity": "departments",
+              "batch_id": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_categories",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_extract",
+            "storedProcedureParameters": {
+              "entity": {
+                "value": "categories",
+                "type": "String"
+              },
+              "mode": {
+                "value": {
+                  "value": "@pipeline().parameters.mode",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "from_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.from_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "to_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.to_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "batch_id"
+                },
+                "sink": {
+                  "name": "batch_id"
+                }
+              },
+              {
+                "source": {
+                  "name": "entity"
+                },
+                "sink": {
+                  "name": "entity"
+                }
+              },
+              {
+                "source": {
+                  "name": "business_key"
+                },
+                "sink": {
+                  "name": "business_key"
+                }
+              },
+              {
+                "source": {
+                  "name": "operation"
+                },
+                "sink": {
+                  "name": "operation"
+                }
+              },
+              {
+                "source": {
+                  "name": "payload"
+                },
+                "sink": {
+                  "name": "payload"
+                }
+              }
+            ]
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_BRONZE_PARQUET",
+            "type": "DatasetReference",
+            "parameters": {
+              "entity": "categories",
+              "batch_id": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_customers",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_extract",
+            "storedProcedureParameters": {
+              "entity": {
+                "value": "customers",
+                "type": "String"
+              },
+              "mode": {
+                "value": {
+                  "value": "@pipeline().parameters.mode",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "from_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.from_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "to_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.to_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "batch_id"
+                },
+                "sink": {
+                  "name": "batch_id"
+                }
+              },
+              {
+                "source": {
+                  "name": "entity"
+                },
+                "sink": {
+                  "name": "entity"
+                }
+              },
+              {
+                "source": {
+                  "name": "business_key"
+                },
+                "sink": {
+                  "name": "business_key"
+                }
+              },
+              {
+                "source": {
+                  "name": "operation"
+                },
+                "sink": {
+                  "name": "operation"
+                }
+              },
+              {
+                "source": {
+                  "name": "payload"
+                },
+                "sink": {
+                  "name": "payload"
+                }
+              }
+            ]
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_BRONZE_PARQUET",
+            "type": "DatasetReference",
+            "parameters": {
+              "entity": "customers",
+              "batch_id": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_products",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_extract",
+            "storedProcedureParameters": {
+              "entity": {
+                "value": "products",
+                "type": "String"
+              },
+              "mode": {
+                "value": {
+                  "value": "@pipeline().parameters.mode",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "from_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.from_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "to_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.to_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "batch_id"
+                },
+                "sink": {
+                  "name": "batch_id"
+                }
+              },
+              {
+                "source": {
+                  "name": "entity"
+                },
+                "sink": {
+                  "name": "entity"
+                }
+              },
+              {
+                "source": {
+                  "name": "business_key"
+                },
+                "sink": {
+                  "name": "business_key"
+                }
+              },
+              {
+                "source": {
+                  "name": "operation"
+                },
+                "sink": {
+                  "name": "operation"
+                }
+              },
+              {
+                "source": {
+                  "name": "payload"
+                },
+                "sink": {
+                  "name": "payload"
+                }
+              }
+            ]
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_BRONZE_PARQUET",
+            "type": "DatasetReference",
+            "parameters": {
+              "entity": "products",
+              "batch_id": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_order_items",
+        "type": "Copy",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_extract",
+            "storedProcedureParameters": {
+              "entity": {
+                "value": "order_items",
+                "type": "String"
+              },
+              "mode": {
+                "value": {
+                  "value": "@pipeline().parameters.mode",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "from_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.from_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "to_lsn": {
+                "value": {
+                  "value": "@pipeline().parameters.to_lsn",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            },
+            "formatSettings": {
+              "type": "ParquetWriteSettings"
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "batch_id"
+                },
+                "sink": {
+                  "name": "batch_id"
+                }
+              },
+              {
+                "source": {
+                  "name": "entity"
+                },
+                "sink": {
+                  "name": "entity"
+                }
+              },
+              {
+                "source": {
+                  "name": "business_key"
+                },
+                "sink": {
+                  "name": "business_key"
+                }
+              },
+              {
+                "source": {
+                  "name": "operation"
+                },
+                "sink": {
+                  "name": "operation"
+                }
+              },
+              {
+                "source": {
+                  "name": "payload"
+                },
+                "sink": {
+                  "name": "payload"
+                }
+              }
+            ]
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_BRONZE_PARQUET",
+            "type": "DatasetReference",
+            "parameters": {
+              "entity": "order_items",
+              "batch_id": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Databricks_Medallion",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "Copy_departments",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_categories",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_customers",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_products",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_order_items",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "notebookPath": "/Shared/retail-etl/process_batch",
+          "baseParameters": {
+            "batch_id": {
+              "value": "@pipeline().parameters.batch_id",
+              "type": "Expression"
+            },
+            "mode": {
+              "value": "@pipeline().parameters.mode",
+              "type": "Expression"
+            },
+            "from_lsn": {
+              "value": "@pipeline().parameters.from_lsn",
+              "type": "Expression"
+            },
+            "to_lsn": {
+              "value": "@pipeline().parameters.to_lsn",
+              "type": "Expression"
+            },
+            "catalog": {
+              "value": "@pipeline().parameters.catalog",
+              "type": "Expression"
+            },
+            "landing_root": {
+              "value": "@pipeline().parameters.landing_root",
+              "type": "Expression"
+            },
+            "count_departments": {
+              "value": "@string(activity('Copy_departments').output.rowsCopied)",
+              "type": "Expression"
+            },
+            "read_departments": {
+              "value": "@string(activity('Copy_departments').output.rowsRead)",
+              "type": "Expression"
+            },
+            "count_categories": {
+              "value": "@string(activity('Copy_categories').output.rowsCopied)",
+              "type": "Expression"
+            },
+            "read_categories": {
+              "value": "@string(activity('Copy_categories').output.rowsRead)",
+              "type": "Expression"
+            },
+            "count_customers": {
+              "value": "@string(activity('Copy_customers').output.rowsCopied)",
+              "type": "Expression"
+            },
+            "read_customers": {
+              "value": "@string(activity('Copy_customers').output.rowsRead)",
+              "type": "Expression"
+            },
+            "count_products": {
+              "value": "@string(activity('Copy_products').output.rowsCopied)",
+              "type": "Expression"
+            },
+            "read_products": {
+              "value": "@string(activity('Copy_products').output.rowsRead)",
+              "type": "Expression"
+            },
+            "count_order_items": {
+              "value": "@string(activity('Copy_order_items').output.rowsCopied)",
+              "type": "Expression"
+            },
+            "read_order_items": {
+              "value": "@string(activity('Copy_order_items').output.rowsRead)",
+              "type": "Expression"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_DATABRICKS",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "CommitCheckpoint",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Databricks_Medallion",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "storedProcedureName": "etl.usp_commit_batch",
+          "storedProcedureParameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "mode": {
+              "value": {
+                "value": "@pipeline().parameters.mode",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "from_lsn": {
+              "value": {
+                "value": "@pipeline().parameters.from_lsn",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "to_lsn": {
+              "value": {
+                "value": "@pipeline().parameters.to_lsn",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "expected_lsn": {
+              "value": {
+                "value": "@pipeline().parameters.expected_lsn",
+                "type": "Expression"
+              },
+              "type": "String"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_RETAIL_SOURCE",
+          "type": "LinkedServiceReference"
+        }
+      }
+    ],
+    "annotations": [
+      "retail",
+      "internal"
+    ]
+  }
+}

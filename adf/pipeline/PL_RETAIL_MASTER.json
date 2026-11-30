@@ -1,0 +1,128 @@
+{
+  "name": "PL_RETAIL_MASTER",
+  "properties": {
+    "description": "Single writer. Fixed pending CDC window survives failures; master only entry point.",
+    "concurrency": 1,
+    "parameters": {
+      "bootstrap_id": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "catalog": {
+        "type": "String",
+        "defaultValue": "retail_placeholder"
+      },
+      "landing_root": {
+        "type": "String",
+        "defaultValue": "abfss://landing@retailplaceholder.dfs.core.windows.net/retail"
+      }
+    },
+    "activities": [
+      {
+        "name": "PlanWindow",
+        "type": "Lookup",
+        "dependsOn": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "etl.usp_begin_batch",
+            "storedProcedureParameters": {
+              "bootstrap_id": {
+                "value": {
+                  "value": "@pipeline().parameters.bootstrap_id",
+                  "type": "Expression"
+                },
+                "type": "String"
+              }
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "dataset": {
+            "referenceName": "DS_SOURCE",
+            "type": "DatasetReference"
+          },
+          "firstRowOnly": true
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        }
+      },
+      {
+        "name": "HasChangesWindow",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "PlanWindow",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@not(equals(activity('PlanWindow').output.firstRow.mode,'N'))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "RunWindow",
+              "type": "ExecutePipeline",
+              "dependsOn": [],
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "PL_RETAIL_WINDOW",
+                  "type": "PipelineReference"
+                },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "batch_id": {
+                    "value": "@pipeline().RunId",
+                    "type": "Expression"
+                  },
+                  "mode": {
+                    "value": "@activity('PlanWindow').output.firstRow.mode",
+                    "type": "Expression"
+                  },
+                  "from_lsn": {
+                    "value": "@activity('PlanWindow').output.firstRow.from_lsn",
+                    "type": "Expression"
+                  },
+                  "to_lsn": {
+                    "value": "@activity('PlanWindow').output.firstRow.to_lsn",
+                    "type": "Expression"
+                  },
+                  "expected_lsn": {
+                    "value": "@activity('PlanWindow').output.firstRow.last_lsn",
+                    "type": "Expression"
+                  },
+                  "bootstrap_id": {
+                    "value": "@activity('PlanWindow').output.firstRow.bootstrap_id",
+                    "type": "Expression"
+                  },
+                  "catalog": {
+                    "value": "@pipeline().parameters.catalog",
+                    "type": "Expression"
+                  },
+                  "landing_root": {
+                    "value": "@pipeline().parameters.landing_root",
+                    "type": "Expression"
+                  }
+                }
+              }
+            }
+          ],
+          "ifFalseActivities": []
+        }
+      }
+    ],
+    "annotations": [
+      "retail",
+      "entrypoint"
+    ]
+  }
+}

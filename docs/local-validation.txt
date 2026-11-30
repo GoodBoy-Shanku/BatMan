@@ -1,0 +1,1 @@
+Local validation: eight repository unit tests passed; Python compilation passed; JSON and YAML parsing passed. Actual ADF export, Azure ARM deployment, Azure SQL CDC, Databricks runtime and cloud integration tests were not executed here. They require configured Azure resources and release identity. The automated cloud gates are included in Azure DevOps YAML.

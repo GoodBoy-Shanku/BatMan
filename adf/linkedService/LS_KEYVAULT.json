@@ -1,0 +1,10 @@
+{
+  "name": "LS_KEYVAULT",
+  "properties": {
+    "type": "AzureKeyVault",
+    "typeProperties": {
+      "baseUrl": "https://kv-retail-dev-placeholder.vault.azure.net/"
+    },
+    "annotations": []
+  }
+}

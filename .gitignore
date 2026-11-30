@@ -1,0 +1,7 @@
+node_modules/
+ArmTemplate/
+__pycache__/
+.pytest_cache/
+.env
+*.local.json
+*.pyc

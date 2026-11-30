@@ -1,0 +1,19 @@
+{
+  "ENVIRONMENT": "test",
+  "SUBSCRIPTION_ID": "<subscription-guid>",
+  "RESOURCE_GROUP": "rg-retail-test",
+  "FACTORY_NAME": "adf-retail-test-unique",
+  "SOURCE_SERVER": "sql-retail-test-unique.database.windows.net",
+  "SOURCE_DATABASE": "retail_db",
+  "KEY_VAULT_URL": "https://kv-retail-test-unique.vault.azure.net/",
+  "KEY_VAULT_NAME": "kv-retail-test-unique",
+  "STORAGE_URL": "https://stretailtestunique.dfs.core.windows.net",
+  "LANDING_ROOT": "abfss://landing@stretailtestunique.dfs.core.windows.net/retail",
+  "CATALOG": "retail_test",
+  "DATABRICKS_HOST": "https://adb-<workspace-id>.<number>.azuredatabricks.net",
+  "DATABRICKS_RESOURCE_ID": "/subscriptions/<guid>/resourceGroups/rg-retail-test/providers/Microsoft.Databricks/workspaces/dbw-retail-test",
+  "DATABRICKS_CLUSTER_ID": "<cluster-id>",
+  "DATABRICKS_WAREHOUSE_ID": "<test-sql-warehouse-id>",
+  "AUTO_BOOTSTRAP": "true",
+  "ENABLE_TRIGGER": "false"
+}

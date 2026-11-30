@@ -1,0 +1,29 @@
+{
+  "name": "TR_RETAIL_15MIN",
+  "properties": {
+    "type": "ScheduleTrigger",
+    "runtimeState": "Stopped",
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "PL_RETAIL_MASTER",
+          "type": "PipelineReference"
+        },
+        "parameters": {
+          "bootstrap_id": ""
+        }
+      }
+    ],
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 15,
+        "startTime": "2025-01-01T00:00:00Z",
+        "timeZone": "UTC"
+      }
+    },
+    "annotations": [
+      "retail"
+    ]
+  }
+}

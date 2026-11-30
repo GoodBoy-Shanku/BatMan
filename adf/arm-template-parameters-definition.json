@@ -1,0 +1,4 @@
+{
+ "Microsoft.DataFactory/factories/linkedServices":{"*":{"properties":{"typeProperties":{"baseUrl":"=","server":"=","database":"=","url":"=","domain":"=","workspaceResourceId":"=","existingClusterId":"="}}}},
+ "Microsoft.DataFactory/factories/pipelines":{"*":{"properties":{"parameters":{"catalog":{"defaultValue":"="},"landing_root":{"defaultValue":"="}}}}}
+}
