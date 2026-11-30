@@ -1,27 +1,23 @@
 {
-  "name": "LS_RETAIL_SOURCE",
-  "properties": {
-    "type": "AzureSqlDatabase",
-    "typeProperties": {
-      "server": "sql-retail-source-dev-placeholder.database.windows.net",
-      "database": "retail_db",
-      "encrypt": "mandatory",
-      "trustServerCertificate": false,
-      "authenticationType": "SQL",
-      "userName": "adf_retail_source",
-      "password": {
-        "type": "AzureKeyVaultSecret",
-        "store": {
-          "referenceName": "LS_KEYVAULT",
-          "type": "LinkedServiceReference"
-        },
-        "secretName": "retail-source-password"
-      }
-    },
-    "connectVia": {
-      "referenceName": "IR_RETAIL",
-      "type": "IntegrationRuntimeReference"
-    },
-    "annotations": []
-  }
+	"name": "LS_RETAIL_SOURCE",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "sql-retail-source-dev-placeholder.database.windows.net",
+			"database": "retail_db",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "adf_retail_source",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "LS_KEYVAULT",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "retail-source-password"
+			}
+		}
+	}
 }
