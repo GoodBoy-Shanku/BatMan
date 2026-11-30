@@ -1,14 +1,10 @@
 {
-  "name": "LS_LANDING",
-  "properties": {
-    "type": "AzureBlobFS",
-    "typeProperties": {
-      "url": "https://retailplaceholder.dfs.core.windows.net"
-    },
-    "connectVia": {
-      "referenceName": "IR_RETAIL",
-      "type": "IntegrationRuntimeReference"
-    },
-    "annotations": []
-  }
+	"name": "LS_LANDING",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://retailplaceholder.dfs.core.windows.net"
+		}
+	}
 }
