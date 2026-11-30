@@ -1,0 +1,12 @@
+{
+	"name": "Trigun anna dhootha",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://chotabheem.dfs.core.windows.net/",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQEEwRkMxNkE2LUU4NzQtNEVBMy1BQ0IyLThBMzhENTQ3OTg1Q19lNjNhYmM5OS05MzJkLTQ5ZDUtYmJjYy1jNjY1ZjM1NmFlNDEiDQp9"
+		}
+	}
+}

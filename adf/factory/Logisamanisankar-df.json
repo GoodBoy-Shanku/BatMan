@@ -1,0 +1,16 @@
+{
+	"name": "Logisamanisankar-df",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "australiaeast",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "df30bb73-8a97-445f-acdc-d211af1f7018",
+		"tenantId": "b17eef8d-cd04-4626-99b5-edd42a191937"
+	}
+}
